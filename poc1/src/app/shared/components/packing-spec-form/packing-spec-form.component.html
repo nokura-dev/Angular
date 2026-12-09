@@ -1,0 +1,114 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="spec-form" novalidate>
+  <!-- 共通項目（PackingSpec.FORM_FIELDS から動的生成） -->
+  <div class="form-grid">
+    @for (field of commonFields; track field.name) {
+      <div
+        class="field"
+        [class.field-wide]="field.wide"
+        [class.field-single-row]="field.singleRow"
+        [class.field-checkbox]="field.type === 'checkbox'"
+      >
+        @if (field.type === 'checkbox') {
+          <label class="checkbox-label">
+            <input type="checkbox" [formControlName]="field.name" />
+            <span>{{ field.label }}</span>
+          </label>
+        } @else {
+          <label [for]="field.name">
+            {{ field.label }}
+            @if (field.hint) {
+              <span class="hint">（{{ field.hint }}）</span>
+            }
+          </label>
+          @if (field.name === 'partNumber') {
+            <input
+              [id]="field.name"
+              type="text"
+              appPartNumberFormat
+              [formControlName]="field.name"
+              [attr.maxlength]="17"
+              [placeholder]="field.placeholder ?? ''"
+            />
+          } @else {
+            <input
+              [id]="field.name"
+              [type]="field.type"
+              [formControlName]="field.name"
+              [attr.min]="field.min ?? null"
+              [attr.max]="field.max ?? null"
+              [attr.maxlength]="field.maxLength ?? null"
+              [placeholder]="field.placeholder ?? ''"
+            />
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <!-- 派生クラス別項目（タブ付きコンテナ） -->
+  <div class="tab-container">
+    <div class="tab-header" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="tab-button"
+        [class.active]="activeTab() === 'customer'"
+        [attr.aria-selected]="activeTab() === 'customer'"
+        (click)="selectTab('customer')"
+      >
+        得意先納入仕様
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="tab-button"
+        [class.active]="activeTab() === 'procurement'"
+        [attr.aria-selected]="activeTab() === 'procurement'"
+        (click)="selectTab('procurement')"
+      >
+        調達仕様
+      </button>
+    </div>
+
+    <div class="tab-body" role="tabpanel">
+      <div class="form-grid">
+        @for (field of activeTabFields(); track field.name) {
+          <div
+        class="field"
+        [class.field-wide]="field.wide"
+        [class.field-single-row]="field.singleRow"
+        [class.field-checkbox]="field.type === 'checkbox'"
+      >
+            @if (field.type === 'checkbox') {
+              <label class="checkbox-label">
+                <input type="checkbox" [formControlName]="field.name" />
+                <span>{{ field.label }}</span>
+              </label>
+            } @else {
+              <label [for]="field.name">
+                {{ field.label }}
+                @if (field.hint) {
+                  <span class="hint">（{{ field.hint }}）</span>
+                }
+              </label>
+              <input
+                [id]="field.name"
+                [type]="field.type"
+                [formControlName]="field.name"
+                [attr.min]="field.min ?? null"
+                [attr.max]="field.max ?? null"
+                [attr.maxlength]="field.maxLength ?? null"
+                [placeholder]="field.placeholder ?? ''"
+              />
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="onReset()">リセット</button>
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid">登録</button>
+  </div>
+</form>

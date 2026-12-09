@@ -1,0 +1,17 @@
+# Dependencies
+node_modules
+
+# Build outputs
+dist/
+out-tsc/
+.angular/
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Archives
+*.zip

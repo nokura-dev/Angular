@@ -1,0 +1,156 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="spec-form" novalidate>
+  <!-- 共通項目（静的リアクティブフォーム） -->
+  <div class="form-grid">
+    <div class="field field-single-row">
+      <label for="projectNo">プロジェクトNo <span class="hint">（数値6桁）</span></label>
+      <input
+        id="projectNo"
+        type="number"
+        formControlName="projectNo"
+        [min]="packingConstraints.projectNo.min"
+        [max]="packingConstraints.projectNo.max"
+        placeholder="例: 123456"
+      />
+    </div>
+
+    <div class="field">
+      <label for="partNumber">品番 <span class="hint">（英数字15桁）</span></label>
+      <input
+        id="partNumber"
+        type="text"
+        appPartNumberFormat
+        formControlName="partNumber"
+        [attr.maxlength]="17"
+        placeholder="例: ABC1234567890"
+      />
+    </div>
+
+    <div class="field field-wide">
+      <label for="partName">品名 <span class="hint">（文字列30桁）</span></label>
+      <input
+        id="partName"
+        type="text"
+        formControlName="partName"
+        [attr.maxlength]="packingConstraints.partName.maxLength"
+        placeholder="品名を入力"
+      />
+    </div>
+
+    <div class="field">
+      <label for="shipFromCode">出荷元 <span class="hint">（文字列5桁）</span></label>
+      <input
+        id="shipFromCode"
+        type="text"
+        formControlName="shipFromCode"
+        [attr.maxlength]="shipFromConstraints.code.maxLength"
+        placeholder="例: A0001"
+      />
+    </div>
+
+    <div class="field">
+      <label for="shipToCode">納入先 <span class="hint">（文字列5桁）</span></label>
+      <input
+        id="shipToCode"
+        type="text"
+        formControlName="shipToCode"
+        [attr.maxlength]="shipToConstraints.code.maxLength"
+        placeholder="例: B0002"
+      />
+    </div>
+
+    <div class="field">
+      <label for="capacity">収容数 <span class="hint">（1〜999）</span></label>
+      <input
+        id="capacity"
+        type="number"
+        formControlName="capacity"
+        [min]="packingConstraints.capacity.min"
+        [max]="packingConstraints.capacity.max"
+        placeholder="例: 20"
+      />
+    </div>
+  </div>
+
+  <!-- 派生クラス別項目（タブ付きコンテナ） -->
+  <div class="tab-container">
+    <div class="tab-header" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="tab-button"
+        [class.active]="activeTab() === 'customer'"
+        [attr.aria-selected]="activeTab() === 'customer'"
+        (click)="selectTab('customer')"
+      >
+        得意先納入仕様
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="tab-button"
+        [class.active]="activeTab() === 'procurement'"
+        [attr.aria-selected]="activeTab() === 'procurement'"
+        (click)="selectTab('procurement')"
+      >
+        調達仕様
+      </button>
+    </div>
+
+    <div class="tab-body" role="tabpanel">
+      @if (activeTab() === 'customer') {
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="customerPartNumber">
+              得意先品番 <span class="hint">（文字列30桁）</span>
+            </label>
+            <input
+              id="customerPartNumber"
+              type="text"
+              formControlName="customerPartNumber"
+              [attr.maxlength]="customerConstraints.customerPartNumber.maxLength"
+              placeholder="得意先品番を入力"
+            />
+          </div>
+
+          <div class="field">
+            <label for="vehicleModel">
+              搭載車種 <span class="hint">（文字列5桁）</span>
+            </label>
+            <input
+              id="vehicleModel"
+              type="text"
+              formControlName="vehicleModel"
+              [attr.maxlength]="customerConstraints.vehicleModel.maxLength"
+              placeholder="例: V1234"
+            />
+          </div>
+        </div>
+      } @else {
+        <div class="form-grid">
+          <div class="field field-checkbox">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="isReturnableBoxRented" />
+              <span>通箱賃貸</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="rentalFeeJpy">賃料 <span class="hint">（日本円）</span></label>
+            <input
+              id="rentalFeeJpy"
+              type="number"
+              formControlName="rentalFeeJpy"
+              [min]="procurementConstraints.rentalFeeJpy.min"
+              placeholder="例: 500"
+            />
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="onReset()">リセット</button>
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid">登録</button>
+  </div>
+</form>
